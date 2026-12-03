@@ -34,6 +34,7 @@
         android:textColor="#FFFFFF"
         android:backgroundTint="#00897B"
         android:inputType="textPersonName"
+        android:maxLength="32"
         android:padding="12dp"
         android:layout_marginBottom="16dp" />
 
@@ -46,6 +47,7 @@
         android:textColor="#FFFFFF"
         android:backgroundTint="#00897B"
         android:inputType="textPassword"
+        android:maxLength="64"
         android:padding="12dp"
         android:layout_marginBottom="24dp" />
 
@@ -57,5 +59,15 @@
         android:backgroundTint="#00897B"
         android:textColor="#FFFFFF"
         android:padding="12dp" />
+
+    <TextView
+        android:id="@+id/tvMensajeLogin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text=""
+        android:textColor="#FF8A80"
+        android:textSize="14sp" />
 
 </LinearLayout>

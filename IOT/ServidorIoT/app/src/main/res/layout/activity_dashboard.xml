@@ -1,39 +1,183 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:gravity="center_horizontal">
+    android:background="#121212"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
-    <TextView
-        android:id="@+id/tvIpServidor"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="IP Servidor: Cargando..."
-        android:textSize="16sp"
-        android:paddingBottom="20dp"/>
-
-    <TextView
-        android:id="@+id/tvTemperatura"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Temperatura: -- °C"
-        android:textSize="22sp"
-        android:paddingBottom="16dp"/>
-
-    <TextView
-        android:id="@+id/tvEstadoPuerta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Estado puerta: Esperando conexión..."
-        android:textSize="18sp"
-        android:paddingBottom="24dp"/>
-
-    <Button
-        android:id="@+id/btnSimularEnvio"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Simular Datos IoT"/>
+        android:orientation="vertical"
+        android:padding="24dp">
 
-</LinearLayout>
+        <!-- Aviso inmediato de pérdida de red (oculto mientras hay red) -->
+        <TextView
+            android:id="@+id/tvBannerRed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#C62828"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvOperador"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Operador: -"
+            android:textColor="#888888"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvIpServidor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="IP Servidor: Cargando..."
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tvEstadoServidor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Iniciando servidor..."
+            android:textColor="#888888"
+            android:textSize="13sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tvEstadoNodo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="○ Arduino desconectado"
+            android:textColor="#9E9E9E"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Lecturas de sensores -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1E1E1E"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvTemperatura"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Temperatura: -- °C"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:paddingBottom="12dp" />
+
+            <TextView
+                android:id="@+id/tvEstadoPuerta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Puerta: esperando datos..."
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:paddingBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvUltimaLectura"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Última lectura: --"
+                android:textColor="#888888"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvAlerta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#E65100"
+                android:padding="8dp"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Control de actuadores -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Control de actuadores"
+            android:textColor="#00897B"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="24dp" />
+
+        <TextView
+            android:id="@+id/tvEstadoVentilador"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ventilador: sin información"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnVentOn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="#00897B"
+                android:textColor="#FFFFFF"
+                android:text="Encender ventilador" />
+
+            <Button
+                android:id="@+id/btnVentOff"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#546E7A"
+                android:textColor="#FFFFFF"
+                android:text="Apagar ventilador" />
+        </LinearLayout>
+
+        <!-- Navegación -->
+        <Button
+            android:id="@+id/btnHistorial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#00897B"
+            android:textColor="#FFFFFF"
+            android:text="Ver historial" />
+
+        <Button
+            android:id="@+id/btnSimularEnvio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#37474F"
+            android:textColor="#FFFFFF"
+            android:text="Simular datos IoT" />
+
+        <Button
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#B71C1C"
+            android:textColor="#FFFFFF"
+            android:text="Cerrar sesión" />
+
+    </LinearLayout>
+</ScrollView>

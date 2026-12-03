@@ -1,55 +1,200 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:gravity="center">
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Nodo IoT - Emisor (Tablet)"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp"/>
-
-    <EditText
-        android:id="@+id/etIpServidor"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="IP del Servidor (Teléfono)"
-        android:inputType="text"
-        android:layout_marginBottom="12dp"/>
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <EditText
-        android:id="@+id/etTemperatura"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Temperatura (Ej: 24.5)"
-        android:inputType="numberDecimal"
-        android:layout_marginBottom="12dp"/>
+        <!-- Estado de la red, siempre visible -->
+        <TextView
+            android:id="@+id/tvEstadoRed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#C62828"
+            android:padding="12dp"
+            android:text="Comprobando conexión..."
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:layout_marginBottom="20dp" />
 
-    <EditText
-        android:id="@+id/etPuerta"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Estado Puerta (Ej: Abierta)"
-        android:inputType="text"
-        android:layout_marginBottom="24dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Nodo IoT - Emisor (Tablet)"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
 
-    <Button
-        android:id="@+id/btnEnviar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Enviar Trama al Servidor"/>
+        <EditText
+            android:id="@+id/etIpServidor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="IP del Servidor (Teléfono)"
+            android:inputType="phone"
+            android:digits="0123456789."
+            android:maxLength="15"
+            android:layout_marginBottom="12dp" />
 
-    <TextView
-        android:id="@+id/tvEstadoEnvio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Esperando envío..."
-        android:layout_marginTop="20dp"
-        android:textSize="16sp"/>
+        <EditText
+            android:id="@+id/etTemperatura"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Temperatura en °C (Ej: 24.5)"
+            android:inputType="numberDecimal|numberSigned"
+            android:maxLength="6"
+            android:layout_marginBottom="12dp" />
 
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Estado de la puerta"
+            android:textSize="15sp" />
+
+        <RadioGroup
+            android:id="@+id/rgPuerta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton
+                android:id="@+id/rbAbierta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="24dp"
+                android:text="Abierta" />
+
+            <RadioButton
+                android:id="@+id/rbCerrada"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cerrada" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnEnviar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:text="Enviar trama al servidor" />
+
+            <Button
+                android:id="@+id/btnCancelar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="#B71C1C"
+                android:textColor="#FFFFFF"
+                android:text="Cancelar"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnLimpiar"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Limpiar campos" />
+
+        <ProgressBar
+            android:id="@+id/pbEnviando"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvEstadoEnvio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Esperando envío..."
+            android:layout_marginTop="12dp"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                android:id="@+id/tvPendientes"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Sin tramas pendientes"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnReintentar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reintentar"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#33888888"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Control remoto del ventilador"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnVentOn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="Encender" />
+
+            <Button
+                android:id="@+id/btnVentOff"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#546E7A"
+                android:textColor="#FFFFFF"
+                android:text="Apagar" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvEstadoComando"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sin órdenes enviadas"
+            android:layout_marginTop="8dp"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+</ScrollView>

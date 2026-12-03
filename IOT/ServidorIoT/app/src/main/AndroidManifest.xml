@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+: sin este permiso el sistema bloquea el tráfico hacia/desde la red local -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -25,6 +27,10 @@
 
         <activity
             android:name=".DashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".HistorialActivity"
             android:exported="false" />
 
     </application>
