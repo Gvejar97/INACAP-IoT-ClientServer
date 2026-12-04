@@ -7,6 +7,8 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import android.content.Intent
 import androidx.core.content.ContextCompat
@@ -65,6 +67,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnVentOn: Button
     private lateinit var btnVentOff: Button
     private lateinit var tvEstadoComando: TextView
+    private lateinit var tvEstadoInvernadero: TextView
+    private lateinit var btnConsultar: Button
+
+    // Monitoreo en vivo: consulta el estado al servidor cada 5 s mientras la app está visible
+    private val handler = Handler(Looper.getMainLooper())
+    @Volatile private var consultando = false
+    private val consultaPeriodica = object : Runnable {
+        override fun run() {
+            consultarEstado(manual = false)
+            handler.postDelayed(this, 5_000)
+        }
+    }
 
     // Todas las operaciones de red pasan por un solo hilo: nunca se pisan entre sí
     private val red = Executors.newSingleThreadExecutor()
@@ -98,6 +112,9 @@ class MainActivity : AppCompatActivity() {
         btnVentOn = findViewById(R.id.btnVentOn)
         btnVentOff = findViewById(R.id.btnVentOff)
         tvEstadoComando = findViewById(R.id.tvEstadoComando)
+        tvEstadoInvernadero = findViewById(R.id.tvEstadoInvernadero)
+        btnConsultar = findViewById(R.id.btnConsultar)
+        btnConsultar.setOnClickListener { consultarEstado(manual = true) }
 
         // Se recuerda la IP del servidor para no escribirla cada vez
         etIpServidor.setText(prefs.getString("ip_servidor", ""))
@@ -115,6 +132,17 @@ class MainActivity : AppCompatActivity() {
         actualizarPendientes()
         registrarMonitorDeRed()
         solicitarPermisoRedLocal()
+    }
+
+    // Solo se consulta con la app en pantalla: en segundo plano no gasta batería ni datos
+    override fun onResume() {
+        super.onResume()
+        handler.post(consultaPeriodica)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(consultaPeriodica)
     }
 
     override fun onDestroy() {
@@ -429,6 +457,44 @@ class MainActivity : AppCompatActivity() {
                 actualizarPendientes()
             }
         }
+    }
+
+    // ===================================================================== monitoreo remoto
+
+    private fun consultarEstado(manual: Boolean) {
+        val ip = etIpServidor.text.toString().trim()
+        if (!REGEX_IPV4.matches(ip) || !hayRed || !tienePermisoRedLocal()) {
+            if (manual) tvEstadoInvernadero.text = "Para consultar se necesita WiFi y la IP del servidor."
+            return
+        }
+        if (enviando || consultando) return   // no se cruza con un envío del usuario
+        consultando = true
+        red.execute {
+            val texto = try {
+                val resp = enviarAlServidor(ip, "ESTADO")
+                if (resp.startsWith("ESTADO")) formatearEstado(resp) else "Respuesta inesperada: $resp"
+            } catch (e: Exception) {
+                "Sin respuesta del servidor.\n${describirError(e)}"
+            }
+            consultando = false
+            runOnUiThread { tvEstadoInvernadero.text = texto }
+        }
+    }
+
+    private fun formatearEstado(resp: String): String {
+        val c = resp.split("|").mapNotNull { p ->
+            val i = p.indexOf(':')
+            if (i <= 0) null else p.substring(0, i) to p.substring(i + 1)
+        }.toMap()
+        val nodo = if (c["NODO"] == "SI") "● Arduino CONECTADO" else "○ Arduino desconectado (datos de la última lectura)"
+        val temp = c["TEMP"]?.let { "$it °C" } ?: "--"
+        val hum = c["HUM"]?.let { "$it %" } ?: "--"
+        val vent = when (c["VENT"]) { "ON" -> "ENCENDIDO"; "OFF" -> "APAGADO"; else -> "--" }
+        return "$nodo\n" +
+                "Temperatura: $temp   ·   Humedad: $hum\n" +
+                "Puerta: ${c["PUERTA"] ?: "--"}\n" +
+                "Ventilador: $vent\n" +
+                "Última lectura: ${c["HORA"] ?: "--"}"
     }
 
     // ===================================================================== control del actuador

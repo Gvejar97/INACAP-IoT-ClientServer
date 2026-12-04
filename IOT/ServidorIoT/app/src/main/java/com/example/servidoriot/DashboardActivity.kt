@@ -91,6 +91,13 @@ class DashboardActivity : AppCompatActivity() {
     private val db by lazy { DatabaseHelper.get(this) }
     private var operador = "operador"
 
+    // Último estado conocido del invernadero (lo consulta la app Cliente con "ESTADO")
+    @Volatile private var ultTemp: String? = null
+    @Volatile private var ultHum: String? = null
+    @Volatile private var ultPuerta: String? = null
+    @Volatile private var ultVent: String? = null
+    @Volatile private var ultHora: String? = null
+
     /** Una conexión TCP abierta (Arduino o app cliente). */
     private class Conexion(val socket: Socket) {
         private val writer = PrintWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8), true)
@@ -356,8 +363,14 @@ class DashboardActivity : AppCompatActivity() {
 
             plano == "PING" -> { /* latido: solo mantiene viva la conexión */ }
 
+            plano == "ESTADO" -> {
+                // Monitoreo remoto: la app Cliente pide el último estado conocido
+                con.enviar(CryptoUtil.cifrar(armarEstado()))
+            }
+
             plano.startsWith("ACK:") -> {
                 val comando = plano.removePrefix("ACK:")
+                if (comando == "VENT:ON" || comando == "VENT:OFF") ultVent = comando.removePrefix("VENT:")
                 runOnUiThread { mostrarEstadoVentilador(comando, confirmado = true) }
             }
 
@@ -467,6 +480,8 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         val tempGuardada = temp?.let { String.format(Locale.US, "%.1f", it) }
+        val hum = campos["HUM"]?.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
+        val humGuardada = hum?.let { String.format(Locale.US, "%.0f", it) }
         db.insertarRegistro(
             DatabaseHelper.TIPO_DATO, origen,
             temperatura = tempGuardada,
@@ -478,9 +493,15 @@ class DashboardActivity : AppCompatActivity() {
         // Un dato atrasado se guarda en el historial pero no se muestra como "actual"
         if (!diferida) {
             val vent = campos["VENT"]?.uppercase(Locale.ROOT)
+            if (tempGuardada != null) ultTemp = tempGuardada
+            if (humGuardada != null) ultHum = humGuardada
+            if (puerta != null) ultPuerta = puerta
+            if (vent == "ON" || vent == "OFF") ultVent = vent
+            ultHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
             runOnUiThread {
                 if (tempGuardada != null) {
-                    tvTemperatura.text = "Temperatura: $tempGuardada °C"
+                    tvTemperatura.text = "Temperatura: $tempGuardada °C" +
+                            (humGuardada?.let { "  ·  Humedad: $it %" } ?: "")
                     if (temp!! >= TEMP_ALTA) {
                         tvAlerta.text = "⚠ Temperatura alta (≥ ${TEMP_ALTA.toInt()} °C)"
                         tvAlerta.visibility = View.VISIBLE
@@ -495,6 +516,18 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
         return true
+    }
+
+    /** Respuesta a "ESTADO": ESTADO|NODO:SI|TEMP:24.5|HUM:40|PUERTA:Cerrada|VENT:OFF|HORA:15:20:01 */
+    private fun armarEstado(): String {
+        val nodo = conexiones.any { it.esNodo }
+        val partes = mutableListOf("ESTADO", "NODO:" + (if (nodo) "SI" else "NO"))
+        ultTemp?.let { partes.add("TEMP:$it") }
+        ultHum?.let { partes.add("HUM:$it") }
+        ultPuerta?.let { partes.add("PUERTA:$it") }
+        ultVent?.let { partes.add("VENT:$it") }
+        ultHora?.let { partes.add("HORA:$it") }
+        return partes.joinToString("|")
     }
 
     private fun normalizarPuerta(valor: String): String? = when (valor.trim().lowercase(Locale.ROOT)) {

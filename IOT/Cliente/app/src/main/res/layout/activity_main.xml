@@ -160,6 +160,38 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="Estado del invernadero (en vivo)"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvEstadoInvernadero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1A888888"
+            android:padding="12dp"
+            android:lineSpacingExtra="4dp"
+            android:text="Sin datos todavía. Se actualiza cada 5 s con WiFi."
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnConsultar"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Actualizar ahora" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#33888888"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="Control remoto del ventilador"
             android:textSize="16sp"
             android:textStyle="bold"
